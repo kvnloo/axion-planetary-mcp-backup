@@ -6,7 +6,7 @@
 
 import { z } from 'zod';
 import { register } from '../registry';
-import { STACClient, parseBbox, formatDatetime, STACItem } from '@/src/aws/stac/client';
+import { STACClient, parseBbox, getBboxError, formatDatetime, STACItem } from '@/src/aws/stac/client';
 import { registerLayer } from './axion_map';
 
 const stac = new STACClient();
@@ -1301,6 +1301,11 @@ register({
         };
       }
       
+      const bboxError = getBboxError(params.bbox);
+      if (bboxError) {
+        return { success: false, operation, error: bboxError };
+      }
+
       // Normalize parameters
       const normalizedParams = {
         ...params,

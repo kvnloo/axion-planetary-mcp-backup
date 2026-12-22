@@ -10,7 +10,7 @@ import { register } from '../registry';
 import { S3Client, PutObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
 import { DynamoDBClient, PutItemCommand, GetItemCommand } from '@aws-sdk/client-dynamodb';
 import { marshall, unmarshall } from '@aws-sdk/util-dynamodb';
-import { STACClient, parseBbox, STACItem, formatDatetime } from '@/src/aws/stac/client';
+import { STACClient, parseBbox, getBboxError, STACItem, formatDatetime } from '@/src/aws/stac/client';
 import { RandomForestClassifier } from 'ml-random-forest';
 import { registerLayer } from './axion_map';
 import { storeMap, storeFile, getMapBaseUrl } from './map-store';
@@ -1056,6 +1056,11 @@ register({
         };
       }
       
+      const bboxError = getBboxError(params.bbox);
+      if (bboxError) {
+        return { success: false, operation, error: bboxError };
+      }
+
       // Normalize params
       const normalizedParams = {
         ...params,

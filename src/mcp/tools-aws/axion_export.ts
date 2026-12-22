@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { register } from '../registry';
 import { S3Client, PutObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { STACClient, parseBbox, formatDatetime, STACItem } from '@/src/aws/stac/client';
+import { STACClient, parseBbox, getBboxError, formatDatetime, STACItem } from '@/src/aws/stac/client';
 import {
   AWS_REGION,
   S3_EXPORTS_BUCKET,
@@ -975,6 +975,11 @@ register({
         };
       }
       
+      const bboxError = getBboxError(params.bbox);
+      if (bboxError) {
+        return { success: false, operation, error: bboxError };
+      }
+
       // Normalize params
       const normalizedParams = {
         ...params,

@@ -6,7 +6,7 @@
 
 import { z } from 'zod';
 import { register } from '../registry';
-import { STACClient, parseBbox, STACItem, STACCollection } from '@/src/aws/stac/client';
+import { STACClient, parseBbox, getBboxError, STACItem, STACCollection } from '@/src/aws/stac/client';
 
 const stac = new STACClient();
 
@@ -425,6 +425,11 @@ register({
         };
       }
       
+      const bboxError = getBboxError(params.bbox);
+      if (bboxError) {
+        return { success: false, operation, error: bboxError };
+      }
+
       // Normalize parameters (support both snake_case and camelCase)
       const normalizedParams = {
         ...params,

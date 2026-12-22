@@ -82,6 +82,15 @@ export function parseBbox(input?: string | number[]): [number, number, number, n
 }
 
 /**
+ * Error message for a bbox that was supplied but does not parse.
+ * Returns undefined when the bbox is valid, omitted or empty.
+ */
+export function getBboxError(input?: string | number[]): string | undefined {
+  if (!input || parseBbox(input)) return undefined;
+  return 'Invalid bbox: expected four numbers as "west,south,east,north" or [west, south, east, north]';
+}
+
+/**
  * Format datetime range for STAC API (RFC3339 format)
  */
 export function formatDatetime(startDate?: string, endDate?: string): string | undefined {

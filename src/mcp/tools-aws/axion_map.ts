@@ -8,7 +8,7 @@
 
 import { z } from 'zod';
 import { register } from '../registry';
-import { STACClient, parseBbox, formatDatetime, STACItem } from '@/src/aws/stac/client';
+import { STACClient, parseBbox, getBboxError, formatDatetime, STACItem } from '@/src/aws/stac/client';
 import http from 'http';
 import https from 'https';
 import { URL } from 'url';
@@ -1183,6 +1183,11 @@ register({
         };
       }
       
+      const bboxError = getBboxError(params.bbox);
+      if (bboxError) {
+        return { success: false, operation, error: bboxError };
+      }
+
       // Normalize params
       const normalizedParams = {
         ...params,
