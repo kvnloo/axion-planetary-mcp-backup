@@ -86,7 +86,7 @@ export function parseBbox(input?: string | number[]): [number, number, number, n
  * Returns undefined when the bbox is valid, omitted or empty.
  */
 export function getBboxError(input?: string | number[]): string | undefined {
-  if (!input || parseBbox(input)) return undefined;
+  if (!input || (Array.isArray(input) && input.length === 0) || parseBbox(input)) return undefined;
   return 'Invalid bbox: expected four numbers as "west,south,east,north" or [west, south, east, north]';
 }
 

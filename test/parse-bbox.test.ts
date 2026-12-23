@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseBbox } from '../src/aws/stac/client';
+import { getBboxError, parseBbox } from '../src/aws/stac/client';
 
 describe('parseBbox', () => {
   it('parses a 4-number string', () => {
@@ -28,5 +28,18 @@ describe('parseBbox', () => {
 
   it('rejects leading garbage', () => {
     expect(parseBbox('bbox=1,2,3,4')).toBeUndefined();
+  });
+});
+
+describe('getBboxError', () => {
+  it('treats omitted, empty string, and empty array as valid/omitted', () => {
+    expect(getBboxError(undefined)).toBeUndefined();
+    expect(getBboxError('')).toBeUndefined();
+    expect(getBboxError([])).toBeUndefined();
+  });
+
+  it('returns an error for malformed arrays and strings', () => {
+    expect(getBboxError([1, 2, 3])).toContain('"west,south,east,north"');
+    expect(getBboxError('1,2,3,4,5,6')).toContain('"west,south,east,north"');
   });
 });

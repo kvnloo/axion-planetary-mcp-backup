@@ -15,9 +15,10 @@ import '../src/mcp/tools-aws/axion_data';
 import '../src/mcp/tools-aws/axion_export';
 import '../src/mcp/tools-aws/axion_process';
 
-// axion_export reads this at import and refuses to export without it.
-vi.hoisted(() => {
-  process.env.AXION_S3_EXPORTS_BUCKET = 'test-bucket';
+// axion_export reads this at import; mock the module export so .env.local cannot override it.
+vi.mock('../src/utils/aws-config', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/utils/aws-config')>();
+  return { ...actual, S3_EXPORTS_BUCKET: 'test-bucket' };
 });
 
 const dates = { startDate: '2024-06-01', endDate: '2024-06-30' };
@@ -128,12 +129,13 @@ describe('tool handlers and bbox', () => {
   it.each([
     ['omitted', undefined],
     ['empty', ''],
+    ['empty array', []],
   ])('still searches without a bbox when it is %s', async (_name, bbox) => {
     const result = await call('axion_data', { operation: 'search', bbox });
 
     expect(result).toMatchObject({
       success: true,
-      searchParams: { bbox: 'global' },
+      ...(Array.isArray(bbox) ? {} : { searchParams: { bbox: 'global' } }),
     });
     for (const [tool, operation] of [
       ['axion_process', 'composite'],
